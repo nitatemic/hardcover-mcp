@@ -13,6 +13,7 @@ layer is responsible for staying within that bound.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import time
 from dataclasses import dataclass, field
@@ -76,12 +77,12 @@ class RateLimitState:
 
     remaining_burst: int | None = None
     remaining_daily: int | None = None
-    burst_reset: int | None = None   # unix timestamp
-    daily_reset: int | None = None   # unix timestamp
+    burst_reset: int | None = None  # unix timestamp
+    daily_reset: int | None = None  # unix timestamp
     raw: dict[str, str] = field(default_factory=dict)
 
     @classmethod
-    def from_headers(cls, headers: httpx.Headers) -> "RateLimitState":
+    def from_headers(cls, headers: httpx.Headers) -> RateLimitState:
         state = cls()
         state.raw = dict(headers)
 
@@ -180,9 +181,7 @@ class HardcoverClient:
                     timeout=self._timeout,
                 )
             except httpx.TimeoutException as exc:
-                raise QueryTimeoutError(
-                    "Request timed out before the server responded."
-                ) from exc
+                raise QueryTimeoutError("Request timed out before the server responded.") from exc
 
             # Always update rate-limit state from headers when present
             if response.headers:
@@ -208,10 +207,8 @@ class HardcoverClient:
                 retry_after: int | None = None
                 ra = response.headers.get("Retry-After")
                 if ra:
-                    try:
+                    with contextlib.suppress(ValueError):
                         retry_after = int(ra)
-                    except ValueError:
-                        pass
                 body = self._safe_json(response)
                 msg = body.get("message") or body.get("error") or "Too Many Requests"
                 raise RateLimitError(
@@ -224,9 +221,7 @@ class HardcoverClient:
                 time.sleep(2**attempt)  # simple exponential back-off
                 continue
 
-            raise HardcoverError(
-                f"Unexpected HTTP {status}"
-            )
+            raise HardcoverError(f"Unexpected HTTP {status}")
 
     # ------------------------------------------------------------------
     # Helpers
@@ -237,15 +232,11 @@ class HardcoverClient:
         try:
             body = response.json()
         except Exception as exc:
-            raise HardcoverError(
-                f"Could not parse JSON response: {response.text[:200]}"
-            ) from exc
+            raise HardcoverError(f"Could not parse JSON response: {response.text[:200]}") from exc
 
         if "errors" in body and body["errors"]:
             errors = body["errors"]
-            messages = "; ".join(
-                e.get("message", str(e)) for e in errors
-            )
+            messages = "; ".join(e.get("message", str(e)) for e in errors)
             raise GraphQLError(f"GraphQL errors: {messages}", errors=errors)
 
         data = body.get("data") if isinstance(body, dict) else None

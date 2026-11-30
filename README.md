@@ -164,6 +164,18 @@ uv pip install hardcover-mcp
 pip install hardcover-mcp
 ```
 
+### With Docker
+
+```bash
+docker pull ghcr.io/nitatemic/hardcover-mcp:latest
+```
+
+Run with your API key:
+
+```bash
+docker run -i --rm -e HARDCOVER_API_KEY=your_key_here ghcr.io/nitatemic/hardcover-mcp:latest
+```
+
 ---
 
 ## Configuration
@@ -217,6 +229,19 @@ Or if installed via pip/uv into a virtualenv:
       "env": {
         "HARDCOVER_API_KEY": "your_api_key_here"
       }
+    }
+  }
+}
+```
+
+Or with Docker:
+
+```json
+{
+  "mcpServers": {
+    "hardcover": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "HARDCOVER_API_KEY=your_api_key_here", "ghcr.io/nitatemic/hardcover-mcp:latest"]
     }
   }
 }

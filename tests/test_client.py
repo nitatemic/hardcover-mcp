@@ -6,7 +6,6 @@ All tests mock httpx.post so no real network calls are made.
 
 from __future__ import annotations
 
-import json
 from unittest.mock import patch
 
 import httpx
@@ -127,14 +126,16 @@ class TestRateLimitParsing:
 
 class TestRateLimitStateFromHeaders:
     def test_parses_all_fields(self):
-        headers = httpx.Headers({
-            "x-ratelimit-limit": "10",
-            "x-ratelimit-remaining": "5",
-            "x-ratelimit-reset": "1000",
-            "x-ratelimit-daily-limit": "5000",
-            "x-ratelimit-daily-remaining": "4500",
-            "x-ratelimit-daily-reset": "2000",
-        })
+        headers = httpx.Headers(
+            {
+                "x-ratelimit-limit": "10",
+                "x-ratelimit-remaining": "5",
+                "x-ratelimit-reset": "1000",
+                "x-ratelimit-daily-limit": "5000",
+                "x-ratelimit-daily-remaining": "4500",
+                "x-ratelimit-daily-reset": "2000",
+            }
+        )
         state = RateLimitState.from_headers(headers)
         assert state.remaining_burst == 5
         assert state.remaining_daily == 4500
@@ -156,63 +157,85 @@ class TestRateLimitStateFromHeaders:
 
 class TestHttpErrorMapping:
     def test_401_raises_auth_error(self, client):
-        with patch("httpx.post", return_value=make_response(401)):
-            with pytest.raises(AuthError, match="Invalid or expired"):
-                client.execute(DUMMY_QUERY)
+        with (
+            patch("httpx.post", return_value=make_response(401)),
+            pytest.raises(AuthError, match="Invalid or expired"),
+        ):
+            client.execute(DUMMY_QUERY)
 
     def test_403_raises_forbidden_error(self, client):
-        with patch("httpx.post", return_value=make_response(403, {"error": "insufficient_scope"})):
-            with pytest.raises(ForbiddenError, match="insufficient_scope"):
-                client.execute(DUMMY_QUERY)
+        with (
+            patch("httpx.post", return_value=make_response(403, {"error": "insufficient_scope"})),
+            pytest.raises(ForbiddenError, match="insufficient_scope"),
+        ):
+            client.execute(DUMMY_QUERY)
 
     def test_403_forbidden_without_body(self, client):
-        with patch("httpx.post", return_value=make_response(403)):
-            with pytest.raises(ForbiddenError, match="forbidden"):
-                client.execute(DUMMY_QUERY)
+        with (
+            patch("httpx.post", return_value=make_response(403)),
+            pytest.raises(ForbiddenError, match="forbidden"),
+        ):
+            client.execute(DUMMY_QUERY)
 
     def test_408_raises_query_timeout_error(self, client):
-        with patch("httpx.post", return_value=make_response(408, {"error": "Request timeout"})):
-            with pytest.raises(QueryTimeoutError):
-                client.execute(DUMMY_QUERY)
+        with (
+            patch("httpx.post", return_value=make_response(408, {"error": "Request timeout"})),
+            pytest.raises(QueryTimeoutError),
+        ):
+            client.execute(DUMMY_QUERY)
 
     def test_429_raises_rate_limit_error(self, client):
-        with patch("httpx.post", return_value=make_response(429, {"error": "Too Many Requests", "message": "daily limit"})):
-            with pytest.raises(RateLimitError, match="daily limit"):
-                client.execute(DUMMY_QUERY)
+        with (
+            patch(
+                "httpx.post",
+                return_value=make_response(
+                    429, {"error": "Too Many Requests", "message": "daily limit"}
+                ),
+            ),
+            pytest.raises(RateLimitError, match="daily limit"),
+        ):
+            client.execute(DUMMY_QUERY)
 
     def test_429_exposes_retry_after(self, client):
         resp = make_response(429, {"error": "Too Many Requests"}, headers={"Retry-After": "42"})
-        with patch("httpx.post", return_value=resp):
-            with pytest.raises(RateLimitError) as exc_info:
-                client.execute(DUMMY_QUERY)
+        with patch("httpx.post", return_value=resp), pytest.raises(RateLimitError) as exc_info:
+            client.execute(DUMMY_QUERY)
         assert exc_info.value.retry_after == 42
 
     def test_429_retry_after_none_when_missing(self, client):
-        with patch("httpx.post", return_value=make_response(429, {"error": "Too Many Requests"})):
-            with pytest.raises(RateLimitError) as exc_info:
-                client.execute(DUMMY_QUERY)
+        with (
+            patch("httpx.post", return_value=make_response(429, {"error": "Too Many Requests"})),
+            pytest.raises(RateLimitError) as exc_info,
+        ):
+            client.execute(DUMMY_QUERY)
         assert exc_info.value.retry_after is None
 
     def test_500_raises_hardcover_error(self, client):
-        with patch("httpx.post", return_value=make_response(500, {"error": "An unknown error occurred"})):
-            with pytest.raises(HardcoverError, match="Unexpected HTTP 500"):
-                client.execute(DUMMY_QUERY)
+        with (
+            patch(
+                "httpx.post",
+                return_value=make_response(500, {"error": "An unknown error occurred"}),
+            ),
+            pytest.raises(HardcoverError, match="Unexpected HTTP 500"),
+        ):
+            client.execute(DUMMY_QUERY)
 
     def test_503_retries_then_raises(self, client):
         """503 should retry once then raise."""
         resp_503 = make_response(503, {"error": "Service temporarily unavailable"})
-        with patch("httpx.post", return_value=resp_503) as mock_post:
-            with patch("time.sleep"):  # skip actual sleep
-                with pytest.raises(HardcoverError, match="Unexpected HTTP 503"):
-                    client.execute(DUMMY_QUERY, retries=1)
+        with (
+            patch("httpx.post", return_value=resp_503) as mock_post,
+            patch("time.sleep"),
+            pytest.raises(HardcoverError, match="Unexpected HTTP 503"),
+        ):
+            client.execute(DUMMY_QUERY, retries=1)
         # called twice: initial attempt + 1 retry
         assert mock_post.call_count == 2
 
     def test_503_no_retry_when_retries_zero(self, client):
         resp_503 = make_response(503)
-        with patch("httpx.post", return_value=resp_503) as mock_post:
-            with pytest.raises(HardcoverError):
-                client.execute(DUMMY_QUERY, retries=0)
+        with patch("httpx.post", return_value=resp_503) as mock_post, pytest.raises(HardcoverError):
+            client.execute(DUMMY_QUERY, retries=0)
         assert mock_post.call_count == 1
 
 
@@ -223,15 +246,19 @@ class TestHttpErrorMapping:
 
 class TestGraphQLErrors:
     def test_raises_graphql_error_on_errors_array(self, client):
-        with patch("httpx.post", return_value=graphql_error_response("Field not found")):
-            with pytest.raises(GraphQLError, match="Field not found"):
-                client.execute(DUMMY_QUERY)
+        with (
+            patch("httpx.post", return_value=graphql_error_response("Field not found")),
+            pytest.raises(GraphQLError, match="Field not found"),
+        ):
+            client.execute(DUMMY_QUERY)
 
     def test_graphql_error_carries_errors_list(self, client):
         body = {"errors": [{"message": "err1"}, {"message": "err2"}]}
-        with patch("httpx.post", return_value=make_response(200, body)):
-            with pytest.raises(GraphQLError) as exc_info:
-                client.execute(DUMMY_QUERY)
+        with (
+            patch("httpx.post", return_value=make_response(200, body)),
+            pytest.raises(GraphQLError) as exc_info,
+        ):
+            client.execute(DUMMY_QUERY)
         assert len(exc_info.value.errors) == 2
 
     def test_empty_errors_array_does_not_raise(self, client):
@@ -242,15 +269,19 @@ class TestGraphQLErrors:
         assert result == {"me": {"id": 1}}
 
     def test_missing_data_field_raises(self, client):
-        with patch("httpx.post", return_value=make_response(200, {"something": "else"})):
-            with pytest.raises(HardcoverError, match="missing 'data'"):
-                client.execute(DUMMY_QUERY)
+        with (
+            patch("httpx.post", return_value=make_response(200, {"something": "else"})),
+            pytest.raises(HardcoverError, match="missing 'data'"),
+        ):
+            client.execute(DUMMY_QUERY)
 
     def test_invalid_json_raises(self, client):
         response = httpx.Response(200, content=b"not json", headers={})
-        with patch("httpx.post", return_value=response):
-            with pytest.raises(HardcoverError, match="Could not parse JSON"):
-                client.execute(DUMMY_QUERY)
+        with (
+            patch("httpx.post", return_value=response),
+            pytest.raises(HardcoverError, match="Could not parse JSON"),
+        ):
+            client.execute(DUMMY_QUERY)
 
 
 # ---------------------------------------------------------------------------
@@ -260,6 +291,8 @@ class TestGraphQLErrors:
 
 class TestClientSideTimeout:
     def test_httpx_timeout_raises_query_timeout_error(self, client):
-        with patch("httpx.post", side_effect=httpx.TimeoutException("timed out")):
-            with pytest.raises(QueryTimeoutError, match="timed out"):
-                client.execute(DUMMY_QUERY)
+        with (
+            patch("httpx.post", side_effect=httpx.TimeoutException("timed out")),
+            pytest.raises(QueryTimeoutError, match="timed out"),
+        ):
+            client.execute(DUMMY_QUERY)

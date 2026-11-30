@@ -11,8 +11,7 @@ import json
 from typing import Any
 from unittest.mock import patch
 
-import pytest
-
+import hardcover.server as server_module
 from hardcover.client import (
     AuthError,
     ForbiddenError,
@@ -21,9 +20,7 @@ from hardcover.client import (
     QueryTimeoutError,
     RateLimitError,
 )
-import hardcover.server as server_module
 from hardcover.server import TOOLS, _dispatch
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -71,13 +68,23 @@ class TestToolDefinitions:
     def test_expected_tools_present(self):
         names = {t.name for t in TOOLS}
         expected = {
-            "get_me", "hardcover_search",
-            "get_book_by_id", "get_book_by_slug",
-            "get_editions_by_title", "get_edition_by_id", "get_editions_by_isbn",
-            "get_author_by_id", "get_author_by_slug", "get_author_books",
-            "get_series_by_id", "get_books_in_series",
-            "get_my_library", "get_library_by_status",
-            "get_reading_progress", "get_user_book", "get_my_reading_journal",
+            "get_me",
+            "hardcover_search",
+            "get_book_by_id",
+            "get_book_by_slug",
+            "get_editions_by_title",
+            "get_edition_by_id",
+            "get_editions_by_isbn",
+            "get_author_by_id",
+            "get_author_by_slug",
+            "get_author_books",
+            "get_series_by_id",
+            "get_books_in_series",
+            "get_my_library",
+            "get_library_by_status",
+            "get_reading_progress",
+            "get_user_book",
+            "get_my_reading_journal",
             "get_user_library",
             "get_list_by_id",
         }
@@ -120,7 +127,10 @@ class TestDispatchHappyPath:
     def test_search_custom_type_and_pagination(self):
         with patch.object(server_module, "_get_client") as mock_get:
             mock_get.return_value.execute.return_value = {"search": {"results": []}}
-            _call("hardcover_search", {"query": "rowling", "query_type": "author", "per_page": 10, "page": 2})
+            _call(
+                "hardcover_search",
+                {"query": "rowling", "query_type": "author", "per_page": 10, "page": 2},
+            )
             call_vars = mock_get.return_value.execute.call_args[0][1]
         assert call_vars["query_type"] == "author"
         assert call_vars["per_page"] == 10
@@ -238,9 +248,19 @@ class TestDispatchHappyPath:
     def test_get_my_reading_journal(self):
         me_data = {"me": [{"id": 42, "username": "alice"}]}
         journal_data = {
-            "me": [{"user_books": [{"id": 123, "status_id": 2, "rating": None, "user_book_reads": []}]}],
+            "me": [
+                {"user_books": [{"id": 123, "status_id": 2, "rating": None, "user_book_reads": []}]}
+            ],
             "reading_journals": [
-                {"id": 1, "event": "progress_updated", "entry": None, "action_at": "2026-08-01T00:00:00+00:00", "created_at": "2026-08-01T00:00:00", "metadata": {"progress": 50}, "edition_id": 99}
+                {
+                    "id": 1,
+                    "event": "progress_updated",
+                    "entry": None,
+                    "action_at": "2026-08-01T00:00:00+00:00",
+                    "created_at": "2026-08-01T00:00:00",
+                    "metadata": {"progress": 50},
+                    "edition_id": 99,
+                }
             ],
         }
         with patch.object(server_module, "_get_client") as mock_get:
@@ -379,7 +399,11 @@ class TestResponseFormat:
 class TestNewTools:
     def test_get_me_uses_full_query(self):
         """get_me should return rich profile fields."""
-        mock_data = {"me": [{"id": 1, "username": "alice", "books_count": 33, "flair": "Supporter", "pro": True}]}
+        mock_data = {
+            "me": [
+                {"id": 1, "username": "alice", "books_count": 33, "flair": "Supporter", "pro": True}
+            ]
+        }
         with patch.object(server_module, "_get_client") as mock_get:
             mock_get.return_value.execute.return_value = mock_data
             result = _call("get_me")
@@ -404,9 +428,10 @@ class TestNewTools:
     def test_get_books_read_between(self):
         with patch.object(server_module, "_get_client") as mock_get:
             mock_get.return_value.execute.return_value = {"user_books": []}
-            _call("get_books_read_between", {
-                "user_id": 42, "since": "2026-01-01", "until": "2026-12-31"
-            })
+            _call(
+                "get_books_read_between",
+                {"user_id": 42, "since": "2026-01-01", "until": "2026-12-31"},
+            )
             call_vars = mock_get.return_value.execute.call_args[0][1]
         assert call_vars["user_id"] == 42
         assert call_vars["since"] == "2026-01-01"
@@ -417,10 +442,16 @@ class TestNewTools:
     def test_get_books_read_between_custom_pagination(self):
         with patch.object(server_module, "_get_client") as mock_get:
             mock_get.return_value.execute.return_value = {"user_books": []}
-            _call("get_books_read_between", {
-                "user_id": 42, "since": "2026-08-01", "until": "2026-08-31",
-                "limit": 10, "offset": 5
-            })
+            _call(
+                "get_books_read_between",
+                {
+                    "user_id": 42,
+                    "since": "2026-08-01",
+                    "until": "2026-08-31",
+                    "limit": 10,
+                    "offset": 5,
+                },
+            )
             call_vars = mock_get.return_value.execute.call_args[0][1]
         assert call_vars["limit"] == 10
         assert call_vars["offset"] == 5

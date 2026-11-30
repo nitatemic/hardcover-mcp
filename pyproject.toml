@@ -37,6 +37,7 @@ Issues = "https://github.com/muhyousri/hardcover-mcp/issues"
 dev = [
     "pytest>=8.0.0",
     "pytest-asyncio>=0.23.0",
+    "ruff>=0.8.0",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -46,3 +47,14 @@ packages = ["hardcover"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+addopts = "-m 'not e2e'"
+markers = [
+    "e2e: end-to-end tests that call the real Hardcover API (require HARDCOVER_API_KEY)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

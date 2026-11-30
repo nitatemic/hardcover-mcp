@@ -69,9 +69,9 @@ import sys
 from typing import Any
 
 import mcp_types as types
+from mcp import types as mcp_sdk_types
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
-from mcp import types as mcp_sdk_types
 
 from hardcover import queries as Q
 from hardcover.client import (
@@ -138,7 +138,10 @@ def _run(query: str, variables: dict[str, Any] | None = None) -> list[types.Text
 TOOLS: list[types.Tool] = [
     types.Tool(
         name="get_me",
-        description="Get the currently authenticated Hardcover user's profile (id, username, name, book counts).",
+        description=(
+            "Get the currently authenticated Hardcover user's profile "
+            "(id, username, name, book counts)."
+        ),
         input_schema={"type": "object", "properties": {}, "required": []},
     ),
     types.Tool(
@@ -154,11 +157,26 @@ TOOLS: list[types.Tool] = [
                 "query": {"type": "string", "description": "Search term"},
                 "query_type": {
                     "type": "string",
-                    "description": "One of: book, author, series, user, list, character, publisher, prompt",
-                    "enum": ["book", "author", "series", "user", "list", "character", "publisher", "prompt"],
+                    "description": (
+                        "One of: book, author, series, user, list, character, publisher, prompt"
+                    ),
+                    "enum": [
+                        "book",
+                        "author",
+                        "series",
+                        "user",
+                        "list",
+                        "character",
+                        "publisher",
+                        "prompt",
+                    ],
                     "default": "book",
                 },
-                "per_page": {"type": "integer", "description": "Results per page (default 25)", "default": 25},
+                "per_page": {
+                    "type": "integer",
+                    "description": "Results per page (default 25)",
+                    "default": 25,
+                },
                 "page": {"type": "integer", "description": "Page number (default 1)", "default": 1},
             },
             "required": ["query"],
@@ -187,7 +205,9 @@ TOOLS: list[types.Tool] = [
         description="Get all known editions of a book by exact title match.",
         input_schema={
             "type": "object",
-            "properties": {"title": {"type": "string", "description": "Exact edition title to look up"}},
+            "properties": {
+                "title": {"type": "string", "description": "Exact edition title to look up"}
+            },
             "required": ["title"],
         },
     ),
@@ -205,7 +225,12 @@ TOOLS: list[types.Tool] = [
         description="Look up an edition by ISBN-10 or ISBN-13.",
         input_schema={
             "type": "object",
-            "properties": {"isbn": {"type": "string", "description": "ISBN-10 or ISBN-13 (digits only, no dashes)"}},
+            "properties": {
+                "isbn": {
+                    "type": "string",
+                    "description": "ISBN-10 or ISBN-13 (digits only, no dashes)",
+                }
+            },
             "required": ["isbn"],
         },
     ),
@@ -234,8 +259,16 @@ TOOLS: list[types.Tool] = [
             "type": "object",
             "properties": {
                 "author_id": {"type": "integer", "description": "Author ID"},
-                "limit": {"type": "integer", "description": "Max results (default 20)", "default": 20},
-                "offset": {"type": "integer", "description": "Pagination offset (default 0)", "default": 0},
+                "limit": {
+                    "type": "integer",
+                    "description": "Max results (default 20)",
+                    "default": 20,
+                },
+                "offset": {
+                    "type": "integer",
+                    "description": "Pagination offset (default 0)",
+                    "default": 0,
+                },
             },
             "required": ["author_id"],
         },
@@ -267,8 +300,16 @@ TOOLS: list[types.Tool] = [
         input_schema={
             "type": "object",
             "properties": {
-                "limit": {"type": "integer", "description": "Max results (default 25)", "default": 25},
-                "offset": {"type": "integer", "description": "Pagination offset (default 0)", "default": 0},
+                "limit": {
+                    "type": "integer",
+                    "description": "Max results (default 25)",
+                    "default": 25,
+                },
+                "offset": {
+                    "type": "integer",
+                    "description": "Pagination offset (default 0)",
+                    "default": 0,
+                },
             },
             "required": [],
         },
@@ -277,18 +318,29 @@ TOOLS: list[types.Tool] = [
         name="get_library_by_status",
         description=(
             "Get the authenticated user's books filtered by reading status. "
-            "Status IDs: 1=Want to Read, 2=Currently Reading, 3=Read, 4=Paused, 5=Did Not Finish, 6=Ignored."
+            "Status IDs: 1=Want to Read, 2=Currently Reading, 3=Read, "
+            "4=Paused, 5=Did Not Finish, 6=Ignored."
         ),
         input_schema={
             "type": "object",
             "properties": {
                 "status_id": {
                     "type": "integer",
-                    "description": "1=Want to Read, 2=Currently Reading, 3=Read, 4=Paused, 5=DNF, 6=Ignored",
+                    "description": (
+                        "1=Want to Read, 2=Currently Reading, 3=Read, 4=Paused, 5=DNF, 6=Ignored"
+                    ),
                     "enum": [1, 2, 3, 4, 5, 6],
                 },
-                "limit": {"type": "integer", "description": "Max results (default 25)", "default": 25},
-                "offset": {"type": "integer", "description": "Pagination offset (default 0)", "default": 0},
+                "limit": {
+                    "type": "integer",
+                    "description": "Max results (default 25)",
+                    "default": 25,
+                },
+                "offset": {
+                    "type": "integer",
+                    "description": "Pagination offset (default 0)",
+                    "default": 0,
+                },
             },
             "required": ["status_id"],
         },
@@ -300,7 +352,10 @@ TOOLS: list[types.Tool] = [
     ),
     types.Tool(
         name="get_user_book",
-        description="Get the authenticated user's relationship with a specific book (status, rating, review, read sessions).",
+        description=(
+            "Get the authenticated user's relationship with a specific book "
+            "(status, rating, review, read sessions)."
+        ),
         input_schema={
             "type": "object",
             "properties": {"book_id": {"type": "integer", "description": "Hardcover book ID"}},
@@ -320,7 +375,8 @@ TOOLS: list[types.Tool] = [
         name="get_user_library",
         description=(
             "Get another user's library filtered by reading status. "
-            "Status IDs: 1=Want to Read, 2=Currently Reading, 3=Read, 4=Paused, 5=Did Not Finish, 6=Ignored."
+            "Status IDs: 1=Want to Read, 2=Currently Reading, 3=Read, "
+            "4=Paused, 5=Did Not Finish, 6=Ignored."
         ),
         input_schema={
             "type": "object",
@@ -328,11 +384,21 @@ TOOLS: list[types.Tool] = [
                 "user_id": {"type": "integer", "description": "Hardcover user ID"},
                 "status_id": {
                     "type": "integer",
-                    "description": "1=Want to Read, 2=Currently Reading, 3=Read, 4=Paused, 5=DNF, 6=Ignored",
+                    "description": (
+                        "1=Want to Read, 2=Currently Reading, 3=Read, 4=Paused, 5=DNF, 6=Ignored"
+                    ),
                     "enum": [1, 2, 3, 4, 5, 6],
                 },
-                "limit": {"type": "integer", "description": "Max results (default 25)", "default": 25},
-                "offset": {"type": "integer", "description": "Pagination offset (default 0)", "default": 0},
+                "limit": {
+                    "type": "integer",
+                    "description": "Max results (default 25)",
+                    "default": 25,
+                },
+                "offset": {
+                    "type": "integer",
+                    "description": "Pagination offset (default 0)",
+                    "default": 0,
+                },
             },
             "required": ["user_id", "status_id"],
         },
@@ -361,7 +427,10 @@ TOOLS: list[types.Tool] = [
                 "user_id": {"type": "integer", "description": "Hardcover numeric user ID"},
                 "since": {
                     "type": "string",
-                    "description": "Optional YYYY-MM-DD start date to filter the 'filtered' count (e.g. 2026-01-01)",
+                    "description": (
+                        "Optional YYYY-MM-DD start date to filter the "
+                        "'filtered' count (e.g. 2026-01-01)"
+                    ),
                 },
             },
             "required": ["user_id"],
@@ -369,15 +438,26 @@ TOOLS: list[types.Tool] = [
     ),
     types.Tool(
         name="get_books_read_between",
-        description="List books marked as Read with a finish date between two dates, ordered most-recent first.",
+        description=(
+            "List books marked as Read with a finish date between two dates, "
+            "ordered most-recent first."
+        ),
         input_schema={
             "type": "object",
             "properties": {
                 "user_id": {"type": "integer", "description": "Hardcover numeric user ID"},
                 "since": {"type": "string", "description": "Start date YYYY-MM-DD (inclusive)"},
                 "until": {"type": "string", "description": "End date YYYY-MM-DD (inclusive)"},
-                "limit": {"type": "integer", "description": "Max results (default 25)", "default": 25},
-                "offset": {"type": "integer", "description": "Pagination offset (default 0)", "default": 0},
+                "limit": {
+                    "type": "integer",
+                    "description": "Max results (default 25)",
+                    "default": 25,
+                },
+                "offset": {
+                    "type": "integer",
+                    "description": "Pagination offset (default 0)",
+                    "default": 0,
+                },
             },
             "required": ["user_id", "since", "until"],
         },
@@ -399,21 +479,39 @@ TOOLS: list[types.Tool] = [
             "type": "object",
             "properties": {
                 "user_id": {"type": "integer", "description": "Hardcover numeric user ID"},
-                "limit": {"type": "integer", "description": "Max results (default 20)", "default": 20},
-                "offset": {"type": "integer", "description": "Pagination offset (default 0)", "default": 0},
+                "limit": {
+                    "type": "integer",
+                    "description": "Max results (default 20)",
+                    "default": 20,
+                },
+                "offset": {
+                    "type": "integer",
+                    "description": "Pagination offset (default 0)",
+                    "default": 0,
+                },
             },
             "required": ["user_id"],
         },
     ),
     types.Tool(
         name="get_book_activities",
-        description="Get recent user activity for a specific book (ratings, reviews, status changes).",
+        description=(
+            "Get recent user activity for a specific book (ratings, reviews, status changes)."
+        ),
         input_schema={
             "type": "object",
             "properties": {
                 "book_id": {"type": "integer", "description": "Hardcover book ID"},
-                "limit": {"type": "integer", "description": "Max results (default 20)", "default": 20},
-                "offset": {"type": "integer", "description": "Pagination offset (default 0)", "default": 0},
+                "limit": {
+                    "type": "integer",
+                    "description": "Max results (default 20)",
+                    "default": 20,
+                },
+                "offset": {
+                    "type": "integer",
+                    "description": "Pagination offset (default 0)",
+                    "default": 0,
+                },
             },
             "required": ["book_id"],
         },
@@ -441,12 +539,15 @@ def _dispatch(name: str, arguments: dict[str, Any]) -> list[types.TextContent]:
         case "hardcover_search":
             if err := _require_arg("query", arguments):
                 return _error(err)
-            return _run(Q.SEARCH, {
-                "query": arguments["query"],
-                "query_type": arguments.get("query_type", "book"),
-                "per_page": arguments.get("per_page", 25),
-                "page": arguments.get("page", 1),
-            })
+            return _run(
+                Q.SEARCH,
+                {
+                    "query": arguments["query"],
+                    "query_type": arguments.get("query_type", "book"),
+                    "per_page": arguments.get("per_page", 25),
+                    "page": arguments.get("page", 1),
+                },
+            )
 
         case "get_book_by_id":
             if err := _require_arg("id", arguments):
@@ -486,11 +587,14 @@ def _dispatch(name: str, arguments: dict[str, Any]) -> list[types.TextContent]:
         case "get_author_books":
             if err := _require_arg("author_id", arguments):
                 return _error(err)
-            return _run(Q.GET_AUTHOR_BOOKS, {
-                "author_id": arguments["author_id"],
-                "limit": arguments.get("limit", 20),
-                "offset": arguments.get("offset", 0),
-            })
+            return _run(
+                Q.GET_AUTHOR_BOOKS,
+                {
+                    "author_id": arguments["author_id"],
+                    "limit": arguments.get("limit", 20),
+                    "offset": arguments.get("offset", 0),
+                },
+            )
 
         case "get_series_by_id":
             if err := _require_arg("id", arguments):
@@ -503,19 +607,25 @@ def _dispatch(name: str, arguments: dict[str, Any]) -> list[types.TextContent]:
             return _run(Q.GET_BOOKS_IN_SERIES, {"series_id": arguments["series_id"]})
 
         case "get_my_library":
-            return _run(Q.GET_MY_LIBRARY, {
-                "limit": arguments.get("limit", 25),
-                "offset": arguments.get("offset", 0),
-            })
+            return _run(
+                Q.GET_MY_LIBRARY,
+                {
+                    "limit": arguments.get("limit", 25),
+                    "offset": arguments.get("offset", 0),
+                },
+            )
 
         case "get_library_by_status":
             if err := _require_arg("status_id", arguments):
                 return _error(err)
-            return _run(Q.GET_LIBRARY_BY_STATUS, {
-                "status_id": arguments["status_id"],
-                "limit": arguments.get("limit", 25),
-                "offset": arguments.get("offset", 0),
-            })
+            return _run(
+                Q.GET_LIBRARY_BY_STATUS,
+                {
+                    "status_id": arguments["status_id"],
+                    "limit": arguments.get("limit", 25),
+                    "offset": arguments.get("offset", 0),
+                },
+            )
 
         case "get_reading_progress":
             return _run(Q.GET_READING_PROGRESS)
@@ -551,19 +661,24 @@ def _dispatch(name: str, arguments: dict[str, Any]) -> list[types.TextContent]:
                 return _error(f"GraphQL error: {exc}")
             except HardcoverError as exc:
                 return _error(str(exc))
-            return _run(Q.GET_MY_READING_JOURNAL, {"book_id": arguments["book_id"], "user_id": user_id})
+            return _run(
+                Q.GET_MY_READING_JOURNAL, {"book_id": arguments["book_id"], "user_id": user_id}
+            )
 
         case "get_user_library":
             if err := _require_arg("user_id", arguments):
                 return _error(err)
             if err := _require_arg("status_id", arguments):
                 return _error(err)
-            return _run(Q.GET_USER_LIBRARY_BY_STATUS, {
-                "user_id": arguments["user_id"],
-                "status_id": arguments["status_id"],
-                "limit": arguments.get("limit", 25),
-                "offset": arguments.get("offset", 0),
-            })
+            return _run(
+                Q.GET_USER_LIBRARY_BY_STATUS,
+                {
+                    "user_id": arguments["user_id"],
+                    "status_id": arguments["status_id"],
+                    "limit": arguments.get("limit", 25),
+                    "offset": arguments.get("offset", 0),
+                },
+            )
 
         case "get_list_by_id":
             if err := _require_arg("id", arguments):
@@ -574,13 +689,19 @@ def _dispatch(name: str, arguments: dict[str, Any]) -> list[types.TextContent]:
             if err := _require_arg("user_id", arguments):
                 return _error(err)
             if arguments.get("since"):
-                return _run(Q.GET_READING_STATS, {
+                return _run(
+                    Q.GET_READING_STATS,
+                    {
+                        "user_id": arguments["user_id"],
+                        "since": arguments["since"],
+                    },
+                )
+            return _run(
+                Q.GET_READING_STATS_ALL_TIME,
+                {
                     "user_id": arguments["user_id"],
-                    "since": arguments["since"],
-                })
-            return _run(Q.GET_READING_STATS_ALL_TIME, {
-                "user_id": arguments["user_id"],
-            })
+                },
+            )
 
         case "get_books_read_between":
             if err := _require_arg("user_id", arguments):
@@ -589,13 +710,16 @@ def _dispatch(name: str, arguments: dict[str, Any]) -> list[types.TextContent]:
                 return _error(err)
             if err := _require_arg("until", arguments):
                 return _error(err)
-            return _run(Q.GET_BOOKS_READ_BETWEEN, {
-                "user_id": arguments["user_id"],
-                "since": arguments["since"],
-                "until": arguments["until"],
-                "limit": arguments.get("limit", 25),
-                "offset": arguments.get("offset", 0),
-            })
+            return _run(
+                Q.GET_BOOKS_READ_BETWEEN,
+                {
+                    "user_id": arguments["user_id"],
+                    "since": arguments["since"],
+                    "until": arguments["until"],
+                    "limit": arguments.get("limit", 25),
+                    "offset": arguments.get("offset", 0),
+                },
+            )
 
         case "get_my_goals":
             return _run(Q.GET_MY_GOALS)
@@ -603,20 +727,26 @@ def _dispatch(name: str, arguments: dict[str, Any]) -> list[types.TextContent]:
         case "get_my_activities":
             if err := _require_arg("user_id", arguments):
                 return _error(err)
-            return _run(Q.GET_MY_ACTIVITIES, {
-                "user_id": arguments["user_id"],
-                "limit": arguments.get("limit", 20),
-                "offset": arguments.get("offset", 0),
-            })
+            return _run(
+                Q.GET_MY_ACTIVITIES,
+                {
+                    "user_id": arguments["user_id"],
+                    "limit": arguments.get("limit", 20),
+                    "offset": arguments.get("offset", 0),
+                },
+            )
 
         case "get_book_activities":
             if err := _require_arg("book_id", arguments):
                 return _error(err)
-            return _run(Q.GET_BOOK_ACTIVITIES, {
-                "book_id": arguments["book_id"],
-                "limit": arguments.get("limit", 20),
-                "offset": arguments.get("offset", 0),
-            })
+            return _run(
+                Q.GET_BOOK_ACTIVITIES,
+                {
+                    "book_id": arguments["book_id"],
+                    "limit": arguments.get("limit", 20),
+                    "offset": arguments.get("offset", 0),
+                },
+            )
 
         case _:
             return _error(f"Unknown tool: {name}")
@@ -631,13 +761,16 @@ def _dispatch(name: str, arguments: dict[str, Any]) -> list[types.TextContent]:
 #   HARDCOVER_DISABLED_TOOLS - comma-separated denylist; ignored if an allowlist is set
 # Tool names are case-insensitive.
 
+
 def _parse_tool_set(value: str | None) -> set[str]:
     if not value:
         return set()
     return {name.strip().lower() for name in value.split(",") if name.strip()}
 
+
 _enabled_tools = _parse_tool_set(os.getenv("HARDCOVER_ENABLED_TOOLS"))
 _disabled_tools = _parse_tool_set(os.getenv("HARDCOVER_DISABLED_TOOLS"))
+
 
 def _filter_tools(tools: list[types.Tool]) -> list[types.Tool]:
     if _enabled_tools:
@@ -645,6 +778,7 @@ def _filter_tools(tools: list[types.Tool]) -> list[types.Tool]:
     if _disabled_tools:
         return [t for t in tools if t.name.lower() not in _disabled_tools]
     return tools
+
 
 FILTERED_TOOLS = _filter_tools(TOOLS)
 
@@ -668,12 +802,16 @@ def build_server() -> Server:
         ]
 
     @server.call_tool()
-    async def handle_call_tool(name: str, arguments: dict) -> list[mcp_sdk_types.TextContent | mcp_sdk_types.ImageContent | mcp_sdk_types.EmbeddedResource]:
+    async def handle_call_tool(
+        name: str, arguments: dict
+    ) -> list[
+        mcp_sdk_types.TextContent | mcp_sdk_types.ImageContent | mcp_sdk_types.EmbeddedResource
+    ]:
         results = _dispatch(name, arguments or {})
         # Convert from mcp_types content to mcp.types content
         converted = []
         for r in results:
-            if hasattr(r, 'text'):
+            if hasattr(r, "text"):
                 converted.append(mcp_sdk_types.TextContent(type="text", text=r.text))
             else:
                 converted.append(r)
