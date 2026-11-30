@@ -9,7 +9,7 @@ Exposes the following tools:
 
   Search
   ──────
-  • search                  — search books, authors, series, users, lists, …
+  • hardcover_search        — search books, authors, series, users, lists, …
 
   Books
   ─────
@@ -45,6 +45,20 @@ Exposes the following tools:
   Lists
   ─────
   • get_list_by_id          — list details and its books
+
+  Reading statistics
+  ──────────────────
+  • get_reading_stats       — all-time and filtered book counts + avg rating
+  • get_books_read_between  — books finished between two dates
+
+  Goals
+  ─────
+  • get_my_goals            — reading goals with progress, target, state
+
+  Activities
+  ──────────
+  • get_my_activities       — user activity feed
+  • get_book_activities     — community activity for a specific book
 """
 
 from __future__ import annotations
