@@ -1,6 +1,6 @@
 # hardcover-mcp
 
-> **⚠️ Beta v0.1.2** — This is an early release. The API surface, tool names, and query structure may change. Please report issues and feedback via [GitHub Issues](https://github.com/muhyousri/hardcover-mcp/issues).
+> **⚠️ Beta v0.1.2** — This is an early release. The API surface, tool names, and query structure may change. Please report issues and feedback via [GitHub Issues](https://github.com/nitatemic/hardcover-mcp/issues).
 
 A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for the [Hardcover](https://hardcover.app) API — the book-tracking platform that uses the same GraphQL API for its website, iOS, and Android apps.
 
@@ -143,7 +143,7 @@ Connect any MCP-compatible AI assistant (Claude Desktop, Cursor, Kiro, Antigravi
 ### With uv (recommended)
 
 ```bash
-git clone https://github.com/muhyousri/hardcover-mcp
+git clone https://github.com/nitatemic/hardcover-mcp
 cd hardcover-mcp
 uv sync
 ```
@@ -151,7 +151,7 @@ uv sync
 ### With pip
 
 ```bash
-git clone https://github.com/muhyousri/hardcover-mcp
+git clone https://github.com/nitatemic/hardcover-mcp
 cd hardcover-mcp
 pip install -e .
 ```
@@ -333,7 +333,7 @@ For more details see the official [Getting Started guide](https://docs.hardcover
 ## Development
 
 ```bash
-git clone https://github.com/muhyousri/hardcover-mcp
+git clone https://github.com/nitatemic/hardcover-mcp
 cd hardcover-mcp
 
 # Create virtualenv and install with dev deps
