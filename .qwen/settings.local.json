@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(git remote -v 2>/dev/null | head -2)"
-    ]
-  }
-}
